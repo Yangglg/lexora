@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+
+    <Properties>
+        <Property name="LOG_LEVEL">${sys:COGNITIVE_LOG_LEVEL:-INFO}</Property>
+        <Property name="LOG_DIR">${sys:COGNITIVE_LOG_DIR:-logs}</Property>
+        <Property name="FILE_PATTERN">%d{yyyy-MM-dd'T'HH:mm:ss.SSS} %-5level [%t] %logger{48} -> %msg</Property>
+        <Property name="CONSOLE_PATTERN">%d{yyyy-MM-dd'T'HH:mm:ss.SSS} %highlight{%-5level} [%t] %cyan{%logger{48}} -> %msg </Property>
+    </Properties>
+
+    <Appenders>
+
+        <Console name="CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout pattern="${CONSOLE_PATTERN}" charset="UTF-8"/>
+        </Console>
+
+        <RollingFile name="FILE" fileName="${LOG_DIR}/cognitive-os.log"
+                     filePattern="${LOG_DIR}/archive/cognitive-os.%d{yyyy-MM-dd}.%i.log.gz" append="true">
+            <PatternLayout pattern="${FILE_PATTERN}" charset="UTF-8"/>
+
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="20MB"/>
+            </Policies>
+
+            <DefaultRolloverStrategy max="30">
+                <Delete basePath="${LOG_DIR}/archive" maxDepth="1">
+                    <SortByModificationTime recentFirst="true"/>
+                    <IfFileName glob="cognitive-os.*.log.gz">
+                        <IfAny>
+                            <IfLastModified age="P30D"/>
+                            <IfAccumulatedFileSize exceeds="1GB"/>
+                        </IfAny>
+                    </IfFileName>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <Logger name="cn.yanggl" level="${LOG_LEVEL}" additivity="false">
+            <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="FILE"/>
+        </Logger>
+
+        <Root level="WARN">
+            <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="FILE"/>
+        </Root>
+    </Loggers>
+</Configuration>

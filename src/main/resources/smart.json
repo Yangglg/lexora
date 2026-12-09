@@ -1,0 +1,10 @@
+{
+  "projectName": "lexora",
+  "outPath": "./src/main/resources/static/doc",
+  "style": "xt256",
+  "createDebugPage": true,
+  "coverOld": true,
+  "allInOne": false,
+  "serverUrl": "http://127.0.0.1:8080/api",
+  "language": "CHINESE"
+}
